@@ -1,0 +1,36 @@
+# Dependências e builds
+node_modules/
+dist/
+.output/
+.vinxi/
+.tanstack/
+coverage/
+
+# Segredos e configurações locais (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dados da empresa (planilhas, extrações do ERP, exportações do Power BI)
+# ficam fora do repositório. Use dados fictícios em testes.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pbix
+*.fdb
+!**/exemplos/**
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
