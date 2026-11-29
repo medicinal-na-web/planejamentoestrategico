@@ -1,0 +1,130 @@
+codigo_erp	descricao	nome_exibicao	categoria	grupo	metodo	fiscal_contabil
+20101	FORMULAS**	Formulas**	Faturamento Medicinal	a	Receitas	
+20102	VAREJO**	Varejo**	Faturamento Medicinal	a	Receitas	
+20126	FATURAMENTO GAIA DINHEIRO	Faturamento Gaia Dinheiro	Faturamento VET	a		
+20127	FATURAMENTO GAIA CARTÃO	Faturamento Gaia Cartão	Faturamento VET	a		
+20104	VENDA A PRAZO VAREJO	Venda A Prazo Varejo	INATIVA	a		
+20106	VENDA CARTAO CRED/DEB	Venda Cartao Cred/Deb	INATIVA	a		
+20107	RECEB. CONV. FORMULAS	Receb. Conv. Formulas	INATIVA	a		
+20108	RECEB. CONV. VAREJO	Receb. Conv. Varejo	INATIVA	a		
+20109	RECEBIMENTO DE MULTAS	Recebimento De Multas	INATIVA	a		
+20120	RECEBIMENTO DE JUROS	Recebimento De Juros	INATIVA	a		
+20125	DEPÓSITO CH AV	Depósito Ch Av	INATIVA	a		
+20199	RECEITAS DIVERSAS	Receitas Diversas	Receitas Diversas	a		
+20103	VENDA A PRAZO FORMULAS	Venda A Prazo Formulas	Uso de Codigo para relatorio fiscal	a1	Receitas	
+20122	VENDAS C/ BOLETO	Vendas C/ Boleto	INATIVA	a2		
+20105	VENDA CHEQUE PRE-DATADO	Venda Cheque Pre-Datado	Uso de Codigo para relatorio fiscal	a2		
+20121	RECEBIMENTO ENTRE CONTAS	Recebimento Entre Contas	Uso de Codigo para relatorio fiscal	a2		
+20123	DEPOSITOS BANCARIOS	Depositos Bancarios	Uso de Codigo para relatorio fiscal	a2		
+20124	CAIXA ADM - DINHEIRO	Caixa Adm - Dinheiro	Uso de Codigo para relatorio fiscal	a2		
+10916	DEVOLUÇÃO DE VENDA	Devolução De Venda	Devolução De Venda	b	Media2AnosAntes	NAO
+10137	ICMS	ICMS	Impostos Lucro Presumido	b	Media2AnosAntes	SIM
+10138	PIS	PIS	Impostos Lucro Presumido	b	PlanFixos	SIM
+10139	COFINS	COFINS	Impostos Lucro Presumido	b	PlanFixos	SIM
+10140	ISSQN	ISSQN	Impostos Lucro Presumido	b	PlanFixos	SIM
+10136	SIMPLES NACIONAL	Simples Nacional	Impostos Simples	b	PlanFixos	SIM
+10226	FRETES EMBALAGENS	Fretes Embalagens	Custo Mercadoria/Embalagem/Frete	d	Media2AnosAntes	SIM
+10228	FRETES GERAL	Fretes Geral	Custo Mercadoria/Embalagem/Frete	d	Media2AnosAntes	SIM
+10245	MATÉRIA-PRIMA	Matéria-Prima	Custo Mercadoria/Embalagem/Frete	d	Media2AnosAntes	SIM
+10247	FRETES DE MATÉRIA-PRIMA	Fretes De Matéria-Prima	Custo Mercadoria/Embalagem/Frete	d	Media2AnosAntes	SIM
+10248	EMBALAGENS	Embalagens	Custo Mercadoria/Embalagem/Frete	d	Media2AnosAntes	SIM
+11001	CAMPANHAS MIDIAS DIGITAIS	Campanhas Midias Digitais	Comercialização/Marketing	f	Media2AnosAntes	NAO
+10332	DSR - COMISSÕES	Dsr - Comissões	Comissões	f	Media2AnosAntes	SIM
+10335	COMISSÕES PRODUTIVIDADE	Comissões Produtividade	Comissões	f	Media2AnosAntes	SIM
+10336	COMISSÕES DIVULGADORAS	Comissões Divulgadoras	Comissões	f	Media2AnosAntes	SIM
+10338	COMISSÃO VENDEDORAS	Comissão Vendedoras	Comissões	f	Media2AnosAntes	SIM
+11033	FORNECEDORES MARKETING	Fornecedores Marketing	Fornecedores Marketing	f	Media2AnosAntes	NAO
+10422	CORREIOS E SEDEX	Correios E Sedex	Fretes	f	Media2AnosAntes	NAO
+10592	DESPESA DE ENTREGA	Despesa De Entrega	Fretes	f	Media2AnosAntes	NAO
+10940	TAXA SOBRE PIX	Taxa sobre Pix	Taxas de Venda	f	Media2AnosAntes	NAO
+10941	TAXAS CARTÃO CRÉDITO	Taxas Cartão Crédito	Taxas de Venda	f	Media2AnosAntes	NAO
+11016	MARKETING E PUBLICIDADE	Marketing E Publicidade	Comercialização/Marketing	h	PlanFixos	NAO
+11082	PRESENTES	Presentes	Comercialização/Marketing	h	PlanFixos	NAO
+11084	EVENTOS PROMOCIONAIS	Eventos Promocionais	Comercialização/Marketing	h	AnoAntesXInflacao	NAO
+11090	COFFEES/VIAGENS	Coffees/Viagens	Comercialização/Marketing	h	Media2AnosAntes	NAO
+10421	SERVIÇOS DE PROTEÇÃO AO CRÉDITO	Serviços De Proteção Ao Crédito	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10423	MANUTENÇÃO DE EQUIPAMENTOS	Manutenção De Equipamentos	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10425	MATERIAL EXPEDIENTE	Material Expediente	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10479	HONORÁRIOS DE CONTÁBEIS	Honorários De Contábeis	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10480	HONORÁRIOS JURÍDICOS	Honorários Jurídicos	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10481	HONORÁRIOS DE CONSULTORIAS	Honorários De Consultorias	Despesas Administrativas	h	PlanFixos	NAO
+10491	DESPESAS COM CARTÓRIOS	Despesas Com Cartórios	Despesas Administrativas	h	AnoAntesXInflacao	NAO
+10314	EPI (EQUIP. PROTEÇÃO INDIVIDUAL)	Epi (Equip. Proteção Individual)	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10315	BONIFICAÇÕES EM VALORES	Bonificações Em Valores	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10333	AJUDA DE CUSTO	Ajuda De Custo	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10339	TREINAMENTO E CAPACITAÇÃO	Treinamento E Capacitação	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10341	COMISSÕES DESENVOLVIMENTO	Comissões Desenvolvimento	Despesas com Funcionários	h	ZERAR	SIM
+10349	SALÁRIOS	Salários	Despesas com Funcionários	h	Folha	SIM
+10350	BOLSAS DE ESTÁGIO	Bolsas De Estágio	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10351	ADIANTAMENTO SALARIAL	Adiantamento Salarial	Despesas com Funcionários	h	ZERAR	SIM
+10352	13º SALÁRIO	13º Salário	Despesas com Funcionários	h	Folha	SIM
+10353	FÉRIAS	Férias	Despesas com Funcionários	h	Folha	SIM
+10356	RESCISÕES	Rescisões	Despesas com Funcionários	h	Folha	SIM
+10357	VALE-TRANSPORTE	Vale-Transporte	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10359	PLANO DE SAÚDE	Plano De Saúde	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10360	PLANO ODONTOLÓGICO	Plano Odontológico	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10361	DESPESAS MÉDICAS - CONSULTAS	Despesas Médicas - Consultas	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10362	INFOPONTO	Infoponto	Despesas com Funcionários	h	Folha	SIM
+10363	UNIFORMES	Uniformes	Despesas com Funcionários	h	Media2AnosAntes	SIM
+10364	SELEÇÃO DE FUNCIONÁRIOS	Seleção De Funcionários	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+10365	TREINAMENTOS	Treinamentos	Despesas com Funcionários	h	Folha	SIM
+10366	SEGURO DE VIDA DE FUNCIONÁRIOS	Seguro De Vida De Funcionários	Despesas com Funcionários	h	AnoAntesXInflacao	SIM
+11105	MANUTENÇÃO E REFORMA IMÓVEIS	Manutenção E Reforma Imóveis	Despesas com Imóveis	h	AnoAntesXInflacao	NAO
+11107	AGUA E ESGOTO	Agua E Esgoto	Despesas com Imóveis	h	AnoAntesXInflacao	SIM
+11108	ENERGIA ELÉTRICA	Energia Elétrica	Despesas com Imóveis	h	AnoAntesXInflacao	SIM
+11111	ALUGUEL	Aluguel	Despesas com Imóveis	h	PlanFixos	SIM
+11112	IPTU	Iptu	Despesas com Imóveis	h	PlanFixos	NAO
+11114	DESPESAS COM SEGURANÇA	Despesas Com Segurança	Despesas com Imóveis	h	AnoAntesXInflacao	NAO
+11117	SEGUROS PREDIAIS	Seguros Prediais	Despesas com Imóveis	h	AnoAntesXInflacao	NAO
+11119	DEDETIZAÇÃO E LIMP. CAIXA D' AGUA	Dedetização E Limp. Caixa D' Agua	Despesas com Imóveis	h	AnoAntesXInflacao	NAO
+10612	NAO USAR* MANUT. EQUIP. INFORMÁTICA	Nao Usar* Manut. Equip. Informática	Despesas com Informática	h	AnoAntesXInflacao	NAO
+10617	LICENÇAS DE USO DE SOFTWARE	Licenças De Uso De Software	Despesas com Informática	h	PlanFixos	SIM
+10618	LICENÇAS DE USO PLATAFORMAS	Licenças De Uso Plataformas	Despesas com Informática	h	PlanFixos	NAO
+10675	MATERIAL CONSUMO | IMPRESSORAS	Material Consumo | Impressoras	Despesas com Informática	h	AnoAntesXInflacao	NAO
+10699	DIVERSOS	Diversos	Despesas com Informática	h	AnoAntesXInflacao	NAO
+10511	DESPESAS COM FROTA	Despesas Com Frota	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10593	**NAO USAR** MANUTENÇÃO DE VEÍCULO	**Nao Usar** Manutenção De Veículo	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10594	COMBUSTÍVEIS	Combustíveis	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10595	**NAO USAR** ESTACIONAMENTO	**Nao Usar** Estacionamento	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10596	**NAO USAR** PEDÁGIOS	**Nao Usar** Pedágios	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10597	SEGURO DE VEÍCULO	Seguro De Veículo	Despesas com Veículos	h	AnoAntesXInflacao	NAO
+10816	TELEFONE	Telefone	Despesas de comunicação	h	PlanFixos	NAO
+10819	INTERNET	Internet	Despesas de comunicação	h	AnoAntesXInflacao	NAO
+11370	PRO LABORE SONIA	Pro Labore Sonia	Despesas Diretoria	h	Media2AnosAntes	NAO
+11371	PRO LABORE RICARDO	Pro Labore Ricardo	Despesas Diretoria	h	Media2AnosAntes	NAO
+10711	MATERIAL CONSUMO E LIMP. | GERAL	Material Consumo E Limp. | Geral	Despesas Gerais	h	AnoAntesXInflacao	NAO
+10713	MANUTENÇÃO DE INSTALAÇÕES	Manutenção De Instalações	Despesas Gerais	h	AnoAntesXInflacao	NAO
+10714	AQUISIÇÃO ESTRUTURAS E EQUIPAMENTOS	Aquisição Estruturas E Equipamentos	Despesas Gerais	h	AnoAntesXInflacao	NAO
+10758	DESPESAS COM ALIMENTAÇÕES	Despesas Com Alimentações	Despesas Gerais	h	AnoAntesXInflacao	NAO
+10767	CONFRATERNIZAÇÕES	Confraternizações	Despesas Gerais	h	AnoAntesXInflacao	NAO
+10729	MATERIAL CONSUMO E LIMP. | PRODUÇÃO	Material Consumo E Limp. | Produção	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+11231	SERVIÇO DE COLETA RE RESÍDUOS	Serviço De Coleta Re Resíduos	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+11273	ANFARMAG E SINAMM	Anfarmag E Sinamm	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+11274	INMETRO E IPEM	Inmetro E Ipem	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+11275	MANUTENÇÃO DE EQUIPAMENTOS DO LAB.	Manutenção De Equipamentos Do Lab.	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+11276	COLETA DE LIXO	Coleta De Lixo	Despesas Operacionais - Laboratório	h	AnoAntesXInflacao	NAO
+10154	INSS - FOLHA PAGAMENTO	Inss - Folha Pagamento	Impostos Folha	h	Folha	SIM
+10155	FGTS - FOLHA PAGAMENTO	Fgts - Folha Pagamento	Impostos Folha	h	Folha	SIM
+10168	OUTROS IMPOSTOS E TAXAS	Outros Impostos E Taxas	Impostos Folha	h	Folha	SIM
+10198	DARF - FOLHA PAGAMENTO	Darf - Folha Pagamento	Impostos Folha	h	Folha	SIM
+11428	RENDIMENTO APL. FINANCEIRAS	Rendimento Apl. Financeiras	Investimentos	h	AnoAntesXInflacao	NAO
+10920	TARIFA MANUT. C/C	Tarifa Manut. C/C	Despesas Financeiras	j	Media2AnosAntes	NAO
+10921	TARIFAS BANCÁRIAS	Tarifas Bancárias	Despesas Financeiras	j	Media2AnosAntes	NAO
+10929	CHEQUES DEVOLVIDOS	Cheques Devolvidos	Despesas Financeiras	j	Media2AnosAntes	NAO
+10942	JUROS	Juros	Despesas Financeiras	j	PlanFixos	NAO
+10141	CSLL	CSLL	Impostos Lucro Presumido	l	PlanFixos	SIM
+10142	IRPJ	IRPJ	Impostos Lucro Presumido	l	PlanFixos	SIM
+11329	RICARDO	Ricardo	Despesas Diretoria	n	Fixo_DivisaodeLucros	NAO
+11330	MARIZA	Mariza	Despesas Diretoria	n	Fixo_DivisaodeLucros	NAO
+11331	SONIA	Sonia	Despesas Diretoria	n	Fixo_DivisaodeLucros	NAO
+11332	CLAUDIO	Claudio	Despesas Diretoria	n	Fixo_DivisaodeLucros	NAO
+11369	PRO LABORE CLAUDIO	Pro Labore Claudio	Despesas Diretoria	n	ZERAR	NAO
+11372	PRO LABORE MARIZA	Pro Labore Mariza	Despesas Diretoria	n	ZERAR	NAO
+20198	RECEITA NÃO OPERACIONAL	Receita Não Operacional	Receita Não Operacional	o		
+10614	AQUISIÇÃO DE EQUIP. INFORMÁTICA	Aquisição De Equip. Informática	Equipamentos/Móveis/Financiamentos	p	ProgrInvest	NAO
+10715	MÓVEIS E UTENSÍLIOS	Móveis E Utensílios	Equipamentos/Móveis/Financiamentos	p	ProgrInvest	NAO
+11213	EQUIPAMENTOS LABORATORIAIS	Equipamentos Laboratoriais	Equipamentos/Móveis/Financiamentos	p	ProgrInvest	NAO
+11432	INVESTIMENTOS	Investimentos	Equipamentos/Móveis/Financiamentos	p	ProgrInvest	NAO
+11421	FINANCIAMENTOS LINHAS DE CRÉDITO	Financiamentos Linhas De Crédito	Investimentos	p	ZERAR	NAO
+11422	CONTA GARANTIDA	Conta Garantida	Investimentos	p	ZERAR	NAO
+11419	PARC. FINANCIAMENTOS LONGO PRAZO	Parc. Financiamentos Longo Prazo	INATIVA	x	ProgrInvest	NAO
