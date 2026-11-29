@@ -28,6 +28,7 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 | `n8n/workflows/` | Cópia exportada dos fluxos do n8n que levam os dados do ERP ao banco (sem senhas). Etapa 3. |
 | `docs/` | Documentação: arquitetura, plano de etapas, decisões e pendências. |
 | `docs/decisoes/` | Registro das decisões de arquitetura (por que escolhemos cada coisa). |
+| `docs/regras-dre.md` | Como a DRE é calculada (copiado do Power BI) e inconsistências encontradas. |
 
 ## Andamento
 

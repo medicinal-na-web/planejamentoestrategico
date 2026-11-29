@@ -5,7 +5,7 @@ Cada etapa é entregue num pull request próprio e conferida antes de começar a
 | # | Etapa | Entrega | Depende de | Situação |
 |---|---|---|---|---|
 | 1 | Preparar o repositório | Estrutura de pastas, documentação, regras de trabalho | — | Em revisão |
-| 2 | Banco no Supabase | Migrations com as tabelas do modelo de dados e regras de acesso | Acesso ao Supabase (ou rodar localmente) | A fazer |
+| 2 | Banco no Supabase | Migrations com as tabelas do modelo de dados e regras de acesso | Acesso ao Supabase para aplicar no servidor | Em revisão (testado localmente) |
 | 3 | Copiar dados do ERP com n8n | Fluxos n8n que levam o realizado para o banco | Acesso de leitura ao Firebird | A fazer |
 | 4 | DRE realizada conferida | DRE 2024–2026 no banco batendo com o Power BI | Etapas 2 e 3 | A fazer |
 | 5 | Importador do Excel | Leitura do modelo de planilha do plano para o banco | Modelo da planilha | A fazer |

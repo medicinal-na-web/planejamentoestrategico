@@ -1,0 +1,21 @@
+name: Testes do banco
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/banco.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+
+jobs:
+  migrations:
+    name: Aplicar migrations e rodar testes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar testes (Postgres local do runner)
+        run: PG_BIN=/usr/lib/postgresql/16/bin supabase/tests/rodar_testes.sh

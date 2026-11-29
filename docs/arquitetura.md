@@ -33,17 +33,29 @@ flowchart LR
 | App (TanStack) | Telas de planejamento, planejado x realizado e gráficos. | Etapa 6 em diante |
 | CloudPanel | Hospedagem do app. | Existe |
 
-## Modelo de dados (rascunho, detalhado na etapa 2)
+## Modelo de dados
 
-A ideia central: **planejado e realizado no mesmo formato**, para comparar linha a linha.
+A ideia central: **planejado e realizado no mesmo formato**, para comparar linha a linha. Tudo fica no schema `planejamento` (detalhes em `supabase/migrations/` e regras em [regras-dre.md](regras-dre.md)).
 
-- `conta_dre`: plano de contas da DRE (Receita Bruta, Deduções, CMV, Despesas...), com ordem e nível, igual ao Power BI.
-- `realizado_mensal`: valor por conta, mês e ano, vindo do ERP.
-- `cenario`: versões do plano (ex.: "Plano 2027 oficial", "Revisão julho").
-- `planejado_mensal`: valor por conta, mês, ano e cenário, vindo do Excel.
-- `premissa`: premissas do ano (crescimento, ticket médio, inflação etc.) por cenário.
-- `endividamento`: lançamentos manuais de dívidas.
+```mermaid
+erDiagram
+    dre_grupo ||--o{ conta : "linha da DRE"
+    dre_categoria ||--o{ conta : agrupa
+    conta ||--o{ realizado_mensal : ""
+    empresa ||--o{ realizado_mensal : ""
+    conta ||--o{ planejado_mensal : ""
+    cenario ||--o{ planejado_mensal : ""
+    cenario ||--o{ premissa : ""
+```
+
+- `dre_grupo`: as linhas da DRE (a até q), com sinal e subtotais.
+- `dre_categoria` e `conta`: plano de contas copiado do Power BI (129 contas), com o método de projeção de cada uma.
+- `realizado_mensal`: valor por conta, empresa e mês, vindo do ERP pelo n8n.
+- `cenario`, `planejado_mensal`, `premissa`: versões do plano, importadas do Excel. Um cenário oficial por ano.
+- `endividamento`: digitado no app.
 - `indicador_mensal`: saldo bancário, estoque e outros indicadores das telas MID.
+- `perfil`: quem acessa e com que papel (admin, editor, leitor).
+- Visões `dre_mensal` e `dre_conta_mensal`: a DRE pronta para as telas, com subtotais.
 
 ## Pontos em aberto que afetam a arquitetura
 
