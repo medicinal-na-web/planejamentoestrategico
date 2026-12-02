@@ -1,0 +1,287 @@
+{
+  "name": "Planejamento - Carga do realizado (diário)",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Início manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Todo dia 06:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Marca a carga",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// anoInicio: a partir de qual ano o realizado é recarregado todo dia.\nreturn [{ json: { carga: new Date().toISOString(), anoInicio: 2024 } }];"
+      }
+    },
+    {
+      "name": "ERP - realizado mensal",
+      "type": "n8n-nodes-firebird-charset.firebirdWin1252",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "firebirdWin1252Api": {
+          "id": "KA4ckmE4aFAjOxUz",
+          "name": "Firebird (WIN1252) Replica Producao"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "timeout": 600,
+        "query": "=-- Realizado mensal por conta, lido da réplica do ERP (Firebird).\n-- Mesmas regras do Power BI \"Mapa dos Indicadores\" (ver docs/regras-dre.md),\n-- exceto o custo das fórmulas (10245), que usa a regra corrigida.\n-- {{ $('Marca a carga').first().json.anoInicio }} é trocado pelo n8n (ex.: 2024).\nWITH FORMULAS_VENDIDAS AS (\n  SELECT DISTINCT EXTRACT(YEAR FROM DTOPE) AS ANO, EXTRACT(MONTH FROM DTOPE) AS MES, CDPRO\n  FROM FC31110\n  WHERE TPITM = 'R' AND DTOPE >= '{{ $('Marca a carga').first().json.anoInicio }}-01-01'\n),\nU AS (\n  -- Lançamentos financeiros, exceto as contas calculadas abaixo\n  SELECT EXTRACT(YEAR FROM DTOPE) AS ANO, EXTRACT(MONTH FROM DTOPE) AS MES,\n         CAST(TRIM(CDCTA) AS VARCHAR(20)) AS CDCTA, COALESCE(VRLAN, 0) AS VALOR\n  FROM FC41000\n  WHERE DTOPE >= '{{ $('Marca a carga').first().json.anoInicio }}-01-01' AND DTOPE <= CURRENT_DATE  -- sem lançamentos futuros (agendados)\n    AND TRIM(CDCTA) NOT IN ('20101', '20102', '10245')\n  UNION ALL\n  -- 20101 Fórmulas: vendas de fórmulas pagas (TPPAG 1 a 4)\n  SELECT EXTRACT(YEAR FROM DTOPE), EXTRACT(MONTH FROM DTOPE), CAST('20101' AS VARCHAR(20)),\n         COALESCE(VRLIQ, 0) + COALESCE(VRTXAG, 0) - COALESCE(VRDSCG, 0) - COALESCE(VRTXA, 0)\n  FROM FC31110\n  WHERE DTOPE >= '{{ $('Marca a carga').first().json.anoInicio }}-01-01' AND TPITM = 'R' AND TPPAG IN ('1', '2', '3', '4')\n  UNION ALL\n  -- 20102 Varejo: vendas de varejo (TPPAG 1 e 2)\n  SELECT EXTRACT(YEAR FROM DTOPE), EXTRACT(MONTH FROM DTOPE), CAST('20102' AS VARCHAR(20)),\n         COALESCE(VRLIQ, 0) - COALESCE(VRDSCG, 0) + COALESCE(VRTXAG, 0)\n  FROM FC31110\n  WHERE DTOPE >= '{{ $('Marca a carga').first().json.anoInicio }}-01-01' AND TPITM = 'V' AND TPPAG IN ('1', '2')\n  UNION ALL\n  -- 10245 CMV do varejo: custo x quantidade\n  SELECT EXTRACT(YEAR FROM DTOPE), EXTRACT(MONTH FROM DTOPE), CAST('10245' AS VARCHAR(20)),\n         COALESCE(PRCUSTO, 0) * COALESCE(QUANT, 0)\n  FROM FC31110\n  WHERE DTOPE >= '{{ $('Marca a carga').first().json.anoInicio }}-01-01' AND TPITM = 'V'\n  UNION ALL\n  -- 10245 CMV das fórmulas: custo das requisições vendidas no mês\n  SELECT F.ANO, F.MES, CAST('10245' AS VARCHAR(20)), COALESCE(R.PRCUSTO, 0)\n  FROM FORMULAS_VENDIDAS F\n  JOIN FC12100 R ON R.NRRQU = F.CDPRO\n)\nSELECT ANO, MES, CDCTA, CAST(SUM(VALOR) AS NUMERIC(18, 2)) AS VALOR\nFROM U\nGROUP BY ANO, MES, CDCTA\nHAVING SUM(VALOR) <> 0\n"
+      }
+    },
+    {
+      "name": "Lotes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const m = $('Marca a carga').first().json;\nconst linhas = $input.all().map(i => i.json).filter(r => r && r.CDCTA != null)\n  .map(r => ({ ano: Number(r.ANO), mes: Number(r.MES), cdcta: String(r.CDCTA).replace(/\\u0000/g, '').trim(), valor: Number(r.VALOR) }));\nconst out = [];\nfor (let i = 0; i < linhas.length; i += 500) out.push({ json: { fn: 'carga_realizado_lote', lidas: linhas.length, body: { p_carga: m.carga, p_ano_inicio: m.anoInicio, p_linhas: linhas.slice(i, i + 500) } } });\nif (!out.length) out.push({ json: { fn: 'carga_realizado_lote', lidas: 0, body: { p_carga: m.carga, p_ano_inicio: m.anoInicio, p_linhas: [] } } });\nreturn out;"
+      }
+    },
+    {
+      "name": "Supabase - lote",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "hmRHLt8gveEJ7Yzc",
+          "name": "Supabase Supmed"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://supmed.medicinal.far.br/rest/v1/rpc/\" + $json.fn }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Profile",
+              "value": "planejamento"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "name": "Fechamento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r = $input.all().map(i => i.json);\nconst erros = r.filter(x => !(x.statusCode >= 200 && x.statusCode < 300)).map(x => JSON.stringify(x.body).slice(0, 300));\nconst desconhecidas = [...new Set(r.flatMap(x => (x.body && x.body.contas_desconhecidas) || []))];\nconst lidas = $('Lotes').first().json.lidas;\n// com erro em algum lote, total -1: o banco não apaga nada nesta carga\nreturn [{ json: { fn: 'carga_realizado_fechar', lidas, lotes: r.length, erros, desconhecidas,\n  body: { p_carga: $('Marca a carga').first().json.carga, p_total: erros.length ? -1 : lidas } } }];"
+      }
+    },
+    {
+      "name": "Supabase - fecha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "hmRHLt8gveEJ7Yzc",
+          "name": "Supabase Supmed"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://supmed.medicinal.far.br/rest/v1/rpc/\" + $json.fn }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Profile",
+              "value": "planejamento"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "name": "Resumo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const f = $('Fechamento').first().json;\nreturn [{ json: { lidas: f.lidas, lotes: f.lotes, erros: f.erros, contas_desconhecidas: f.desconhecidas, fechamento: $input.first().json.body } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Início manual": {
+      "main": [
+        [
+          {
+            "node": "Marca a carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo dia 06:10": {
+      "main": [
+        [
+          {
+            "node": "Marca a carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marca a carga": {
+      "main": [
+        [
+          {
+            "node": "ERP - realizado mensal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ERP - realizado mensal": {
+      "main": [
+        [
+          {
+            "node": "Lotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lotes": {
+      "main": [
+        [
+          {
+            "node": "Supabase - lote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - lote": {
+      "main": [
+        [
+          {
+            "node": "Fechamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fechamento": {
+      "main": [
+        [
+          {
+            "node": "Supabase - fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase - fecha": {
+      "main": [
+        [
+          {
+            "node": "Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  }
+}

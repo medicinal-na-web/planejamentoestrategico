@@ -12,6 +12,7 @@ Regra: nunca alterar tabelas direto no painel do Supabase. Toda mudança vira um
 | `..._000004_plano_de_contas.sql` | 129 contas copiadas do Power BI (gerado por `supabase/scripts/`) |
 | `..._000005_visoes_dre.sql` | Visões `dre_conta_mensal` e `dre_mensal` (com subtotais) |
 | `..._000006_acesso.sql` | Perfis (admin, editor, leitor) e regras de acesso por linha |
+| `20261202000007_carga_realizado.sql` | Funções da carga diária do realizado (n8n) e histórico das cargas |
 
 ## Testar
 

@@ -30,15 +30,31 @@ No banco, despesas são gravadas positivas e cada linha tem um sinal (+1/−1). 
 
 ## De onde vem o realizado de cada conta (no Power BI)
 
-A maioria das contas vem dos lançamentos financeiros do ERP (tabela `FC41000`, campo `VRLAN`, ligada à conta por `CDCTA`). Exceções, que a integração precisa calcular:
+A maioria das contas vem dos lançamentos financeiros do ERP (tabela `FC41000`, campo `VRLAN`, ligada à conta por `CDCTA`). **A data usada é `DTOPE`** (data da operação), tanto em `FC41000` quanto em `FC31110`. Entram lançamentos baixados e em aberto (o Power BI não filtra `FLAGBXA`). A carga ignora lançamentos com data futura. Exceções, que a integração precisa calcular:
 
 | Conta | Regra no Power BI |
 |---|---|
 | 20101 FORMULAS** | Vendas de fórmulas: `FC31110` com `TPITM = "R"` e `TPPAG` 1 a 4: `VRLIQ + VRTXAG − VRDSCG − VRTXA` |
 | 20102 VAREJO** | Vendas de varejo: `FC31110` com `TPITM = "V"` e `TPPAG` 1 ou 2: `VRLIQ − VRDSCG + VRTXAG` |
-| 10245 MATÉRIA-PRIMA (CMV) | Custo das fórmulas (`FC12100.PRCUSTO`) + custo do varejo (`FC31110.PRCUSTO × QUANT`, `TPITM = "V"`) |
+| 10245 MATÉRIA-PRIMA (CMV) | Custo das fórmulas (`FC12100.PRCUSTO` das requisições vendidas no mês: `NRRQU` = `FC31110.CDPRO`) + custo do varejo (`FC31110.PRCUSTO × QUANT`, `TPITM = "V"`) |
 | Linha d (CMV) | CMV acima + fretes 10226, 10228 e 10247 |
-| Linha a (Receitas) | Medida `FaturamentoCaixaTotal` (a confirmar na etapa 4) |
+| Linha a (Receitas) | Medida `FaturamentoCaixaTotal` = fórmulas + varejo + receitas diversas (20199) + Gaia (20126 e 20127) |
+
+## Conferência ERP x Power BI (02/12/2026)
+
+Comparado mês a mês, jan/2024 a nov/2026, entre a réplica do ERP (consulta em `n8n/workflows/realizado_mensal.sql`) e o Power BI:
+
+| Item | Resultado |
+|---|---|
+| Lançamentos `FC41000` por ano, tipo e baixa | Bate (2024 idêntico; 2023, 2025 e 2026 com diferenças mínimas de lançamentos alterados depois da última atualização do Power BI) |
+| Fórmulas (20101), varejo (20102), diversos (20199), Gaia, fretes, CMV do varejo | Batem ao centavo em todos os meses |
+| CMV das fórmulas | **Power BI cerca de 5% menor** (R$ 259 mil em 2024, R$ 302 mil em 2025, R$ 256 mil em 2026 até nov) |
+
+### Diferença no CMV das fórmulas
+
+No modelo do Power BI, `FC12100` (requisições) é filtrada por dois caminhos ao mesmo tempo: pelas vendas do mês (`FC31110`, como esperado) e, sem intenção aparente, pela tabela `FC17000` (relação bidirecional, data `DTEFE`). Resultado: só entra o custo das fórmulas cuja efetivação caiu no mesmo mês da venda. Testado no próprio Power BI: desligando essa relação (`CROSSFILTER ... None`), o valor fica igual ao do ERP.
+
+A carga usa a regra sem esse efeito colateral (custo de todas as fórmulas vendidas no mês). Decisão final com a Medicinal (ver pendências).
 
 ## Origem dos dados no Power BI
 
@@ -52,3 +68,5 @@ A maioria das contas vem dos lançamentos financeiros do ERP (tabela `FC41000`, 
 2. Na `DRERealizado`, a condição de `"i) LUCRO OPERACIONAL (EBIT)"` aparece duas vezes; a segunda (que parece ser para dividendos) nunca é usada.
 3. Medidas antigas (`TotalizadorDeduçõesVendas`, `Resultado Liquido` etc.) usam nomes de linha que não existem mais (`"b) DEDUÇÕES DAS VENDAS"`, `"d) DESPESAS OPERACIONAIS"`). Se ainda aparecem em alguma tela, mostram zero.
 4. O nome da categoria "Despesas Finaceiras" foi corrigido para "Despesas Financeiras" no banco.
+5. Na matriz por conta, "Faturamento Gaia Dinheiro" e "Faturamento Gaia Cartão" mostram cada uma o **total das duas** (medida `TotalizadorFaturamentoGaia`). No app cada conta mostra só o seu valor.
+6. O CMV das fórmulas sai cerca de 5% menor por causa da relação com `FC17000` (ver "Conferência").
