@@ -1,0 +1,83 @@
+{
+  "name": "Planejamento - Explorador DRE (somente leitura)",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Chamada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "<CAMINHO-ALEATORIO>",
+        "responseMode": "lastNode",
+        "responseData": "allEntries",
+        "options": {}
+      }
+    },
+    {
+      "name": "Confere segredo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const h = $input.first().json.headers || {};\nif (h['x-segredo'] !== '<SEGREDO>') throw new Error('nao autorizado');\nreturn [{ json: { ok: true } }];"
+      }
+    },
+    {
+      "name": "Consulta ERP",
+      "type": "n8n-nodes-firebird-charset.firebirdWin1252",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "firebirdWin1252Api": {
+          "id": "KA4ckmE4aFAjOxUz",
+          "name": "Firebird (WIN1252) Replica Producao"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "timeout": 600,
+        "query": "SELECT 1 FROM RDB$DATABASE"
+      }
+    }
+  ],
+  "connections": {
+    "Chamada": {
+      "main": [
+        [
+          {
+            "node": "Confere segredo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confere segredo": {
+      "main": [
+        [
+          {
+            "node": "Consulta ERP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  }
+}

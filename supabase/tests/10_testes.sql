@@ -133,4 +133,63 @@ do $$ begin
 end $$;
 
 reset role;
+-- 6. Carga do realizado (n8n): grava, ignora conta desconhecida e ano antigo,
+--    e na carga seguinte apaga o que sumiu do ERP.
+set role service_role;
+do $$
+declare r jsonb;
+begin
+  r := planejamento.carga_realizado_lote('2026-12-02 06:00-03', 2024::smallint,
+    '[{"ano":2024,"mes":1,"cdcta":"20101","valor":100.10},
+      {"ano":2024,"mes":1,"cdcta":"10245","valor":40},
+      {"ano":2024,"mes":2,"cdcta":"10245","valor":5},
+      {"ano":2023,"mes":12,"cdcta":"20101","valor":999},
+      {"ano":2024,"mes":1,"cdcta":"88888","valor":1}]');
+  assert (r->>'gravadas')::int = 3, 'carga 1: esperava 3 linhas gravadas, veio ' || r;
+  assert r->'contas_desconhecidas' = '["88888"]', 'carga 1: deveria apontar a conta 88888';
+  r := planejamento.carga_realizado_fechar('2026-12-02 06:00-03', 5);
+  assert r->>'situacao' = 'concluida', 'carga 1 deveria concluir';
+
+  -- Carga 2: o lançamento de fev/2024 foi excluído no ERP.
+  perform planejamento.carga_realizado_lote('2026-12-03 06:00-03', 2024::smallint,
+    '[{"ano":2024,"mes":1,"cdcta":"20101","valor":150},{"ano":2024,"mes":1,"cdcta":"10245","valor":40}]');
+  r := planejamento.carga_realizado_fechar('2026-12-03 06:00-03', 2);
+  assert (r->>'linhas_apagadas')::int = 1, 'carga 2 deveria apagar 1 linha, veio ' || r;
+  assert (select valor from planejamento.realizado_mensal rm join planejamento.conta c on c.id = rm.conta_id
+           where c.codigo_erp = '20101' and ano = 2024 and mes = 1) = 150, 'valor deveria ser atualizado';
+
+  -- Carga com erro não apaga nada.
+  perform planejamento.carga_realizado_lote('2026-12-04 06:00-03', 2024::smallint, '[]');
+  r := planejamento.carga_realizado_fechar('2026-12-04 06:00-03', -1);
+  assert r->>'situacao' = 'com erro' and r->>'linhas_apagadas' is null, 'carga com erro não deveria apagar';
+  assert (select count(*) from planejamento.realizado_mensal where ano = 2024) = 2, 'carga com erro apagou linhas';
+end $$;
+reset role;
+
+-- 6b. Usuário do app não executa a carga.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  begin
+    perform planejamento.carga_realizado_fechar(now(), 0);
+    raise exception 'usuário do app não deveria executar a carga';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+-- 7. Contas fora da DRE: inativas e embalagens ficam gravadas mas não somam.
+do $$ begin
+  assert (select count(*) from planejamento.conta where not entra_na_dre) = 10, 'esperava 10 contas fora da DRE (9 inativas + embalagens)';
+end $$;
+insert into planejamento.realizado_mensal (conta_id, empresa_id, ano, mes, valor)
+select c.id, 1, 2020, 1, v.valor
+from (values ('20101', 1000.00), ('20106', 9999.00), ('10245', 300.00), ('10248', 77.00)) v(cod, valor)
+join planejamento.conta c on c.codigo_erp = v.cod;
+do $$ begin
+  assert (select valor from planejamento.dre_mensal where fonte = 'realizado' and ano = 2020 and mes = 1 and grupo_codigo = 'a') = 1000,
+    'receitas não deveriam somar a conta inativa 20106';
+  assert (select valor from planejamento.dre_mensal where fonte = 'realizado' and ano = 2020 and mes = 1 and grupo_codigo = 'd') = 300,
+    'CMV não deveria somar embalagens 10248';
+end $$;
+
 \echo 'TODOS OS TESTES PASSARAM'

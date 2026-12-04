@@ -4,7 +4,10 @@ O que precisamos de pessoas ou acessos para avançar. Atualizar a cada PR.
 
 | Pendência | Para qual etapa | Responsável | Situação |
 |---|---|---|---|
-| Acesso de leitura ao Firebird (usuário só leitura, host, porta, caminho do banco) | 3 e 4 | Medicinal | Aguardando |
+| Liberar o schema `planejamento` na API do Supabase | 3 e 6 | Medicinal | Feito em 04/12 por SQL (`alter role authenticator set pgrst.db_schemas`), sem mexer no `.env` |
+| Decidir a regra do custo das fórmulas (ver regras-dre.md, "Diferença no CMV das fórmulas") | 3 e 4 | Financeiro | Perguntado; carga usa a regra limpa até a resposta |
+| Ligar a carga diária no n8n (Execute workflow + Active no fluxo "Planejamento - Carga do realizado (diário)") | 3 | Usuário | Aguardando |
+| O que são as contas 10931 e 10932, que vêm do ERP e não estão no plano de contas | 3 e 4 | Medicinal | Aguardando |
 | Confirmar se o Supabase é acessível fora da VPN e como o CloudPanel chega nele | 2, 6 e 9 | Medicinal | Aguardando |
 | Abrir no Power BI Service o dataflow `122d06cd…` (traz plano de contas MEGGS e FLUXOCAIXA) e ver a origem do saldo bancário e do estoque | 3 | Medicinal | Aguardando |
 | Decidir onde o plano de contas passa a ser mantido (hoje numa planilha do dataflow; proposta: no próprio app, só admin) | 3 | Medicinal | Aguardando |
