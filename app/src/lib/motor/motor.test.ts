@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IMPOSTOS, calcularPlano, indiceFaturamento, projetarReceita, somarPorGrupo, type EntradaMotor, type Premissas } from './motor'
+import { IMPOSTOS, calcularPlano, itemMensal, indiceFaturamento, projetarReceita, somarPorGrupo, type EntradaMotor, type Premissas } from './motor'
 
 const doze = (v: number) => Array<number>(12).fill(v)
 const total = (s: readonly number[]) => s.reduce((t, v) => t + v, 0)
@@ -127,5 +127,25 @@ describe('premissas por conta', () => {
     const r = calcularPlano(entrada({ premissasConta: [{ codigo: 'EMB', tipo: 'valor_anual', valor: 600_000 }] }))
     expect(conta(r, 'EMB').total).toBe(600_000)
     expect(conta(r, 'MP').total + 600_000).toBeCloseTo(r.receitaAnual * 0.27, 0)
+  })
+  it('conta detalhada em itens: soma os itens mês a mês e some quando o item acaba', () => {
+    const r = calcularPlano(
+      entrada({
+        premissasConta: [
+          {
+            codigo: 'ALUGUEL',
+            tipo: 'itens',
+            justificativa: 'Softwares de 2027',
+            itens: [itemMensal('ERP', 1_000), itemMensal('Antivírus', 200, 1, 3), itemMensal('BI novo', 500, 6)],
+          },
+        ],
+      }),
+    )
+    const c = conta(r, 'ALUGUEL')
+    expect(c.meses.slice(0, 6)).toEqual([1_200, 1_200, 1_200, 1_000, 1_000, 1_500])
+    expect(c.total).toBe(12_000 + 600 + 3_500)
+    expect(c.itens?.map((i) => i.total)).toEqual([12_000, 600, 3_500])
+    expect(c.regra).toBe('Detalhada em 3 itens: ERP, Antivírus, BI novo. Softwares de 2027')
+    expect(c.pendente).toBe(false)
   })
 })

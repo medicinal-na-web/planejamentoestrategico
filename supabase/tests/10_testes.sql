@@ -134,6 +134,29 @@ do $$ begin
   exception when check_violation then null;
   end;
 end $$;
+-- Conta detalhada em itens (ex.: softwares), com valor por mês.
+insert into planejamento.premissa_conta (cenario_id, conta_id, tipo, justificativa)
+select ce.id, c.id, 'itens', 'Softwares 2027'
+from planejamento.cenario ce, planejamento.conta c where ce.nome = 'Simulação editor' and c.codigo_erp = '10617';
+insert into planejamento.premissa_conta_item (cenario_id, conta_id, descricao, valores)
+select ce.id, c.id, 'Antivírus', array[200,200,200,0,0,0,0,0,0,0,0,0]::numeric[]
+from planejamento.cenario ce, planejamento.conta c where ce.nome = 'Simulação editor' and c.codigo_erp = '10617';
+do $$ begin
+  assert (select sum(v) from planejamento.premissa_conta_item, unnest(valores) v) = 600, 'item deveria somar 600';
+  begin
+    insert into planejamento.premissa_conta_item (cenario_id, conta_id, descricao, valores)
+    select cenario_id, conta_id, 'Mês faltando', array[1,2,3]::numeric[] from planejamento.premissa_conta where tipo = 'itens';
+    raise exception 'item sem os 12 meses deveria ser recusado';
+  exception when check_violation then null;
+  end;
+  begin
+    insert into planejamento.premissa_conta (cenario_id, conta_id, tipo)
+    select ce.id, c.id, 'valor_anual' from planejamento.cenario ce, planejamento.conta c
+    where ce.nome = 'Simulação editor' and c.codigo_erp = '10618';
+    raise exception 'valor anual sem valor deveria ser recusado';
+  exception when check_violation then null;
+  end;
+end $$;
 do $$ begin
   update planejamento.conta set descricao = 'X' where codigo_erp = '20101';
   assert not found, 'editor não deveria alterar contas';

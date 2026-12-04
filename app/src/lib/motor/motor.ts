@@ -43,11 +43,22 @@ export type Premissas = {
   }
 }
 
-export type PremissaConta = {
-  codigo: string
-  tipo: 'valor_anual' | 'percentual_receita' // percentual como fração: 0,095 = 9,5%
-  valor: number
-  justificativa?: string
+// Item de uma conta detalhada (ex.: cada software, com o valor de cada mês).
+export type ItemConta = { descricao: string; meses: Serie }
+
+// Premissa própria de uma conta, que substitui a regra automática:
+//  - valor_anual: valor do ano dividido igualmente nos 12 meses;
+//  - percentual_receita: fração da receita do mês (0,095 = 9,5%);
+//  - itens: a conta é a soma de itens com valor mês a mês.
+export type PremissaConta = { codigo: string; justificativa?: string } & (
+  | { tipo: 'valor_anual' | 'percentual_receita'; valor: number }
+  | { tipo: 'itens'; itens: readonly ItemConta[] }
+)
+
+// Monta um item com o mesmo valor em cada mês do período (inclusive) e zero fora dele.
+// Ex.: software de R$ 500 por mês que será desligado em abril: itemMensal('X', 500, 1, 3).
+export function itemMensal(descricao: string, valorMensal: number, mesInicio = 1, mesFim = 12): ItemConta {
+  return { descricao, meses: Array.from({ length: 12 }, (_, m) => (m + 1 >= mesInicio && m + 1 <= mesFim ? valorMensal : 0)) }
 }
 
 export type EntradaMotor = {
@@ -66,6 +77,7 @@ export type ContaPlanejada = {
   total: number
   regra: string // a "premissa" que explica o valor, para a coluna da direita
   pendente: boolean // true quando a conta precisa de um valor digitado
+  itens?: { descricao: string; meses: number[]; total: number }[] // quando a conta é detalhada
 }
 
 export type ResultadoMotor = {
@@ -141,6 +153,7 @@ export function calcularPlano(e: EntradaMotor): ResultadoMotor {
   const valoresPremissa = (c: string) => {
     const pc = sobrescritas.get(c)
     if (!pc) return null
+    if (pc.tipo === 'itens') return zeros().map((_, m) => pc.itens.reduce((t, i) => t + (i.meses[m] ?? 0), 0))
     return pc.tipo === 'valor_anual' ? zeros().map(() => pc.valor / 12) : R.map((r) => r * pc.valor)
   }
   const partilha = (grupo: string, total: number[]) => {
@@ -157,12 +170,21 @@ export function calcularPlano(e: EntradaMotor): ResultadoMotor {
   // O dissídio vale do mês de início em diante, como acontece na folha real.
   const fatorDissidio = (m: number) => (m + 1 >= p.mesInicioDissidio ? 1 + p.dissidio : 1)
 
-  const calcular = (c: ContaMotor): { meses: number[]; regra: string; pendente?: boolean } => {
+  const calcular = (c: ContaMotor): { meses: number[]; regra: string; pendente?: boolean; itens?: readonly ItemConta[] } => {
     const pc = sobrescritas.get(c.codigo)
     if (pc) {
       const meses = valoresPremissa(c.codigo) ?? zeros()
-      const regra = pc.tipo === 'valor_anual' ? `Valor fixo de ${reais(pc.valor)} no ano` : `${percentual(pc.valor)} da receita`
-      return { meses, regra: pc.justificativa ? `${regra}. ${pc.justificativa}` : regra }
+      const regra =
+        pc.tipo === 'itens'
+          ? regraItens(pc.itens)
+          : pc.tipo === 'valor_anual'
+            ? `Valor fixo de ${reais(pc.valor)} no ano`
+            : `${percentual(pc.valor)} da receita`
+      return {
+        meses,
+        regra: pc.justificativa ? `${regra}. ${pc.justificativa}` : regra,
+        ...(pc.tipo === 'itens' ? { itens: pc.itens } : {}),
+      }
     }
     if (c.grupo === GRUPO_RECEITA) {
       const parte = receitas.partes.get(c.codigo) ?? 0
@@ -242,10 +264,24 @@ export function calcularPlano(e: EntradaMotor): ResultadoMotor {
   const contas = e.contas.map((c) => {
     const r = calcular(c)
     const meses = r.meses.map(centavos)
-    return { codigo: c.codigo, grupo: c.grupo, meses, total: centavos(soma(meses)), regra: r.regra, pendente: r.pendente ?? false }
+    const conta: ContaPlanejada = { codigo: c.codigo, grupo: c.grupo, meses, total: centavos(soma(meses)), regra: r.regra, pendente: r.pendente ?? false }
+    if (r.itens) {
+      conta.itens = r.itens.map((i) => {
+        const m = Array.from({ length: 12 }, (_, k) => centavos(i.meses[k] ?? 0))
+        return { descricao: i.descricao, meses: m, total: centavos(soma(m)) }
+      })
+    }
+    return conta
   })
 
   return { receitaAnual: receita.anual, receitaMensal: R, indices: receita.indices, contas }
+}
+
+function regraItens(itens: readonly ItemConta[]) {
+  if (!itens.length) return 'Detalhada em itens: nenhum item cadastrado'
+  const nomes = itens.slice(0, 3).map((i) => i.descricao)
+  const resto = itens.length - nomes.length
+  return `Detalhada em ${itens.length} ${itens.length === 1 ? 'item' : 'itens'}: ${nomes.join(', ')}${resto > 0 ? ` e mais ${resto}` : ''}`
 }
 
 // Soma as contas por linha da DRE (grupo), mês a mês.

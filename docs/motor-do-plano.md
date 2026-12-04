@@ -39,7 +39,13 @@ A base são os **12 meses fechados mais recentes** (P1) e os **12 meses anterior
 
 ### Premissa por conta
 
-Para qualquer conta, o cenário pode trocar a regra automática por um **valor anual**, dividido igualmente nos 12 meses, ou por um **percentual da receita**. Isso substitui a tabela `ParametrosVisao0` do Power BI e fica na tabela `premissa_conta` (migration 000009), com uma justificativa opcional.
+Para qualquer conta, o cenário pode trocar a regra automática por um **valor anual**, dividido igualmente nos 12 meses, ou por um **percentual da receita**, ou ser detalhada em itens (abaixo). Isso substitui a tabela `ParametrosVisao0` do Power BI e fica na tabela `premissa_conta` (migration 000009), com uma justificativa opcional.
+
+### Conta detalhada em itens
+
+Qualquer conta também pode ser **detalhada em itens**, cada um com o seu valor mês a mês. Exemplo: em "Software", cada sistema contratado vira um item. Um sistema que funciona até março e é desligado em abril tem valor de janeiro a março e zero de abril em diante. O valor da conta é a soma dos itens, mês a mês. Os itens ficam na tabela `premissa_conta_item` (também na migration 000009), ligados à premissa da conta.
+
+A folha detalhada por pessoa ou cargo virá depois, quando chegar o detalhamento da folha de janeiro a outubro pedido à Michele. Até lá, a folha segue a regra 5.
 
 Na tela do plano, cada conta mostra na coluna "Premissa" a regra que gerou o número. Exemplos: "3,52% da receita (média dos últimos 2 anos)" ou "Valor fixo de R$ 384.000 no ano. Novo imóvel".
 
