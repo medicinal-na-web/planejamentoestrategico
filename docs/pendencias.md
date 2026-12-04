@@ -16,3 +16,5 @@ O que precisamos de pessoas ou acessos para avançar. Atualizar a cada PR.
 | Definir perfis: quem edita o plano e quem só consulta | 9 | Medicinal | Adiado em 04/12: o app abre sem login até a versão final |
 | Criar o usuário técnico do acesso aberto (`banco/7-usuario-acesso-aberto.sql`) e pôr a senha no `.env` do servidor | 6 | Medicinal | Aguardando |
 | Desligar o acesso aberto e exigir login antes de divulgar o app | 9 | Claude e Medicinal | Aguardando |
+| Dissídio na folha: aplicar como aumento (app) ou como no Power BI (ver `motor-do-plano.md`) | 5 | Medicinal (Ricardo) | Aguardando |
+| Rodar `banco/8-premissa-conta.sql` no SQL Editor depois de aprovar o PR da etapa 5 | 5 | Medicinal | Aguardando |

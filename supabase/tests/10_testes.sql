@@ -107,6 +107,12 @@ do $$ begin
     raise exception 'leitor não deveria criar cenário';
   exception when insufficient_privilege then null;
   end;
+  begin
+    insert into planejamento.premissa_conta (cenario_id, conta_id, tipo, valor)
+    select ce.id, c.id, 'valor_anual', 1 from planejamento.cenario ce, planejamento.conta c limit 1;
+    raise exception 'leitor não deveria gravar premissa de conta';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 -- 5c. Editor: cria cenário e premissa, mas não mexe no plano de contas nem no realizado.
@@ -114,6 +120,20 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 insert into planejamento.cenario (ano, nome) values (2027, 'Simulação editor');
 insert into planejamento.premissa (cenario_id, chave, descricao, valor, unidade)
 select id, 'cmv_percentual', 'CMV sobre a receita', 0.27, 'percentual' from planejamento.cenario where nome = 'Simulação editor';
+insert into planejamento.premissa_conta (cenario_id, conta_id, tipo, valor, justificativa)
+select ce.id, c.id, 'valor_anual', 384000, 'Novo imóvel'
+from planejamento.cenario ce, planejamento.conta c where ce.nome = 'Simulação editor' and c.codigo_erp = '11111';
+do $$ begin
+  assert (select atualizado_por from planejamento.premissa_conta limit 1) = '00000000-0000-0000-0000-00000000000e',
+    'premissa_conta deveria registrar quem alterou';
+  begin
+    insert into planejamento.premissa_conta (cenario_id, conta_id, tipo, valor)
+    select ce.id, c.id, 'percentual_receita', 9.5
+    from planejamento.cenario ce, planejamento.conta c where ce.nome = 'Simulação editor' and c.codigo_erp = '11033';
+    raise exception 'percentual acima de 100%% deveria ser recusado';
+  exception when check_violation then null;
+  end;
+end $$;
 do $$ begin
   update planejamento.conta set descricao = 'X' where codigo_erp = '20101';
   assert not found, 'editor não deveria alterar contas';
