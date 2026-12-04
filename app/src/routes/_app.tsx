@@ -30,7 +30,7 @@ function Layout() {
           <div className="quem">
             <span>{usuario.nome}</span>
             <span className="mono">{usuario.papel ? NOME_PAPEL[usuario.papel] : 'Sem acesso'}</span>
-            <button type="button" className="link" onClick={() => sairFn()}>Sair</button>
+            {!usuario.acessoAberto && <button type="button" className="link" onClick={() => sairFn()}>Sair</button>}
           </div>
         </nav>
       </header>

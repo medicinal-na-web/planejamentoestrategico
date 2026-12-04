@@ -38,3 +38,11 @@ Os mesmos passos rodam no GitHub a cada PR (`.github/workflows/app.yml`).
 - Cada usuário entra com o próprio e-mail e senha do Supabase. A sessão fica num cookie `httpOnly`, que o JavaScript da página não consegue ler.
 - O banco aplica as regras de acesso (RLS): quem não tem papel em `planejamento.perfil` não vê nenhum dado, mesmo chamando o servidor direto.
 - As versões das bibliotecas são fixas e têm pelo menos duas semanas de publicadas (`.npmrc`), para reduzir o risco de pacotes comprometidos.
+
+## Acesso aberto (temporário)
+
+Decisão de 04/12/2026: enquanto o app está em construção, ele não pede login. Com `ACESSO_ABERTO_EMAIL` e `ACESSO_ABERTO_SENHA` preenchidos no `.env` do servidor, quem abre o app entra sozinho com um usuário técnico do Supabase (criado com `/mnt/project-files/banco/7-usuario-acesso-aberto.sql`).
+
+- O banco continua fechado: só o servidor do app conhece essa senha.
+- Atenção: qualquer pessoa com o link do app vê os dados. Não divulgue o endereço.
+- Para voltar a exigir login, apague as duas variáveis e reinicie o app. Nada muda no código.
