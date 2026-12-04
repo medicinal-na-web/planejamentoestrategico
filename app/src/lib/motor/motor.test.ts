@@ -9,7 +9,7 @@ const premissas: Premissas = {
   fatorCenario: 0.87,
   inflacao: 0.04,
   dissidio: 0.06,
-  mesesDissidio: 8,
+  mesInicioDissidio: 5,
   cmvPercentual: 0.27,
   divisaoLucrosMensal: 20000,
   reconhecimentoFiscal: 0.8,
@@ -91,8 +91,11 @@ describe('regras por conta', () => {
     expect(conta(r, 'SAUDE').meses[0]).toBe(10_400)
     expect(conta(r, 'SAUDE').meses[11]).toBe(22_880)
   })
-  it('folha: percentual da receita do mesmo mês, com o dissídio proporcional', () => {
-    expect(conta(r, 'SAL').total / r.receitaAnual).toBeCloseTo(0.2 * (1 + 0.06 * 8 / 12), 6)
+  it('folha: percentual da receita do mesmo mês, com o dissídio a partir de maio', () => {
+    const sal = conta(r, 'SAL')
+    expect(sal.meses[3]! / r.receitaMensal[3]!).toBeCloseTo(0.2, 6) // abril, sem reajuste
+    expect(sal.meses[4]! / r.receitaMensal[4]!).toBeCloseTo(0.2 * 1.06, 6) // maio em diante
+    expect(sal.regra).toContain('a partir de maio')
   })
   it('impostos por fórmula sobre a receita', () => {
     expect(conta(r, IMPOSTOS.issqn).total).toBeCloseTo(r.receitaAnual * (0.8 - 0.324) * 0.03, 0)

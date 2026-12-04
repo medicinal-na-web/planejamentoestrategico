@@ -15,7 +15,7 @@ A base são os **12 meses fechados mais recentes** (P1) e os **12 meses anterior
 | Crescimento da receita | 1,30 | Receita = base × crescimento × fator do cenário |
 | Fator do cenário | 0,870 | Crise 0,769 · Pessimista 0,805 · Bom 0,870 · Otimista 0,935 · Visionário 1 |
 | Inflação | 3,6% | Contas "ano anterior × inflação" |
-| Dissídio e meses de dissídio | 6% por 8 meses | Contas de folha |
+| Dissídio e mês de início | 6% a partir de maio | Contas de folha |
 | CMV sobre a receita | 27% | Crise 26% · Pessimista 26,5% · Bom 27% · Otimista 27,5% · Visionário 28% |
 | Divisão de lucros por sócio | R$ 20.000 por mês | Contas de divisão de lucros |
 | Reconhecimento fiscal | 80% | Base dos impostos |
@@ -31,7 +31,7 @@ A base são os **12 meses fechados mais recentes** (P1) e os **12 meses anterior
 2. **CMV (linha d).** Total = receita do mês × % de CMV do cenário, dividido entre as contas de CMV pela participação histórica.
 3. **Média de 2 anos.** A conta é o mesmo percentual da receita que foi em P1 + P2. Exemplo: comissões.
 4. **Ano anterior × inflação.** O mesmo mês de P1, corrigido pela inflação. Exemplo: plano de saúde.
-5. **Folha.** O percentual da receita do mesmo mês em P1 + P2, com o dissídio proporcional: × (1 + dissídio × meses ÷ 12). Veja a decisão pendente abaixo.
+5. **Folha.** O percentual da receita do mesmo mês em P1 + P2. De maio em diante, os meses recebem o dissídio: × (1 + dissídio). É assim que o reajuste acontece na folha real (decisão de 04/12/2026, abaixo).
 6. **Plano fixo.** Os impostos usam as fórmulas da tabela de premissas. CSLL e IRPJ ficam em zero, como no Power BI. As demais contas (aluguel, IPTU, licenças, telefone...) precisam de um valor digitado e aparecem como **pendentes** até isso acontecer.
 7. **Divisão de lucros.** O valor por sócio, todos os meses.
 8. **Programa de investimentos.** Precisa de valor digitado (pendente).
@@ -53,7 +53,7 @@ Na tela do plano, cada conta mostra na coluna "Premissa" a regra que gerou o nú
 | Plano de saúde, honorários contábeis, bolsas de estágio | | | 0% | |
 | Aluguel (valor fixo) | 384.000 | 384.000 | 0% | |
 | Comissões, correios, taxas de cartão (média de 2 anos) | | | −0,76% | A tabela do Power BI usa uma receita da base 0,76% menor que a da DRE. O app usa a mesma receita da DRE. |
-| Salários, FGTS, INSS (folha) | 4.770.753 | 4.503.241 | +5,9% | Ver a decisão abaixo |
+| Salários, FGTS, INSS (folha) | 4.780.525 | 4.503.241 | +6,2% de propósito | Ver a decisão sobre o dissídio, abaixo |
 
 O teste foi feito com um recorte das contas, fora do repositório, porque usa números reais da empresa.
 
@@ -63,6 +63,6 @@ O teste foi feito com um recorte das contas, fora do repositório, porque usa n�
 - **Divisão de lucros.** No Power BI, a linha soma R$ 80.000 por mês, mas a conta de cada sócio mostra R$ 20.000 no ano. No app, cada sócio recebe R$ 20.000 por mês, e a conta e a linha batem.
 - **Meses da receita** ajustados para somar a receita anual (acima).
 
-## Decisão pendente: dissídio na folha
+## Decisão de 04/12/2026: dissídio na folha
 
-No Power BI, o dissídio está aplicado sobre a receita de dois anos atrás, no denominador da conta. Com isso, ele **reduz** a folha projetada: em 2026, os três maiores itens ficam R$ 4,50 milhões no Power BI contra R$ 4,59 milhões sem dissídio nenhum. O app aplica o dissídio como aumento e chega a R$ 4,77 milhões. É uma linha de código, e a escolha fica com a Medicinal.
+No Power BI, o dissídio está aplicado sobre a receita de dois anos atrás, no denominador da conta. Com isso, ele **reduz** a folha projetada: em 2026, os três maiores itens ficam em R$ 4,50 milhões no Power BI, contra R$ 4,59 milhões sem dissídio nenhum. A Medicinal decidiu que o dissídio **aumenta** a folha de maio em diante, como acontece de fato. Por isso, a conferência da folha com o Power BI fica de propósito diferente.

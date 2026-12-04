@@ -29,7 +29,7 @@ export type Premissas = {
   fatorCenario: number // redutor do cenário (ex.: 0,87 no cenário bom)
   inflacao: number // 0,036 = 3,6%
   dissidio: number // reajuste da folha, 0,06 = 6%
-  mesesDissidio: number // meses do ano em que o dissídio vale (8 = a partir de maio)
+  mesInicioDissidio: number // mês em que o reajuste começa a valer (5 = maio)
   cmvPercentual: number // CMV total sobre a receita, 0,27 = 27%
   divisaoLucrosMensal: number // valor por sócio, por mês
   reconhecimentoFiscal: number // parte da receita reconhecida no fiscal, 0,8 = 80%
@@ -85,6 +85,7 @@ export const IMPOSTOS = {
   irpj: '10142',
 } as const
 
+const MESES_NOME = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const GRUPO_RECEITA = 'a'
 const GRUPO_CMV = 'd'
 
@@ -153,7 +154,8 @@ export function calcularPlano(e: EntradaMotor): ResultadoMotor {
   const cmv = partilha(GRUPO_CMV, R.map((r) => r * p.cmvPercentual))
 
   const recFiscalMedicinal = p.reconhecimentoFiscal - p.impostos.parcelaPorEmpresaSimples * p.impostos.empresasSimples
-  const fatorDissidio = 1 + (p.dissidio * p.mesesDissidio) / 12
+  // O dissídio vale do mês de início em diante, como acontece na folha real.
+  const fatorDissidio = (m: number) => (m + 1 >= p.mesInicioDissidio ? 1 + p.dissidio : 1)
 
   const calcular = (c: ContaMotor): { meses: number[]; regra: string; pendente?: boolean } => {
     const pc = sobrescritas.get(c.codigo)
@@ -190,12 +192,13 @@ export function calcularPlano(e: EntradaMotor): ResultadoMotor {
       case 'folha': {
         const meses = R.map((r, m) => {
           const rec = (base.receita.p1[m] ?? 0) + (base.receita.p2[m] ?? 0)
-          return rec ? (r * ((h.p1[m] ?? 0) + (h.p2[m] ?? 0)) * fatorDissidio) / rec : 0
+          return rec ? (r * ((h.p1[m] ?? 0) + (h.p2[m] ?? 0)) * fatorDissidio(m)) / rec : 0
         })
-        const taxa = soma(R) ? soma(meses) / soma(R) / fatorDissidio : 0
+        const semReajuste = meses.map((v, m) => v / fatorDissidio(m))
+        const taxa = soma(R) ? soma(semReajuste) / soma(R) : 0
         return {
           meses,
-          regra: `Folha: ${percentual(taxa)} da receita (mesmo mês dos últimos 2 anos) + dissídio de ${percentual(p.dissidio, 1)} por ${p.mesesDissidio} meses`,
+          regra: `Folha: ${percentual(taxa)} da receita (mesmo mês dos últimos 2 anos) + dissídio de ${percentual(p.dissidio, 1)} a partir de ${MESES_NOME[p.mesInicioDissidio - 1] ?? 'maio'}`,
         }
       }
       case 'plano_fixo':
