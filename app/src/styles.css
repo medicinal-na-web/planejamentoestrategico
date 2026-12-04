@@ -1,0 +1,87 @@
+/* Identidade visual aprovada na prévia (04/12/2026): faixa escura, azul vivo,
+   destaque em limão, títulos Inter finos, rótulos DM Mono, cantos retos. */
+:root {
+  --page: #F7F8FA; --surface: #FFFFFF; --fg: #1A1A1A; --muted: #6A7180; --line: #DFE2E8;
+  --band: #1A1A1A; --band-fg: #F4F5F7; --band-muted: #9BA1AD; --band-line: #34363B;
+  --blue: #2F6BF0; --blue-soft: #508DFF; --lime: #E7F35F; --on-lime: #1A1A1A;
+  --tint: #EEF3FF; --neg: #C2362B; --ghost: #B4BAC6;
+  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141415; --surface: #1C1D1F; --fg: #F1F2F4; --muted: #9BA1AD; --line: #303237;
+    --band: #0A0A0B; --blue: #6C9DFF; --tint: #1B2438; --neg: #FF8A7E; --ghost: #555A64;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--fg); font: 15px/1.5 var(--display) }
+a { color: inherit }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase }
+.num { font-variant-numeric: tabular-nums }
+button { font: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px }
+
+.band { background: var(--band); color: var(--band-fg) }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-block: 18px; border-bottom: 1px solid var(--band-line) }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 500; text-decoration: none }
+.brand i { width: 14px; height: 14px; background: var(--blue-soft); box-shadow: 5px 5px 0 var(--lime) }
+.brand span { color: var(--band-muted); font-weight: 400 }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--band-muted) }
+.tabs a { text-decoration: none; padding-bottom: 3px; border-bottom: 1px solid transparent }
+.tabs a[data-status="active"] { color: var(--band-fg); border-bottom-color: var(--blue-soft) }
+.tabs .embreve { opacity: .6 }
+.tabs .embreve::after { content: " · em breve" }
+.quem { margin-left: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13px }
+.quem .mono { color: var(--band-muted) }
+.link { background: none; border: 0; color: var(--band-fg); text-decoration: underline; padding: 0 }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 32px; padding-block: 48px 36px; align-items: end }
+.hero h1 { font-weight: 300; font-size: clamp(30px, 5vw, 60px); line-height: 1.04; letter-spacing: -.035em; margin: 14px 0 0; text-wrap: balance }
+.hero h1 span { color: var(--blue-soft) }
+.eyebrow { color: var(--band-muted) }
+.eyebrow::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--lime); margin-right: 8px }
+.years { display: flex; flex-wrap: wrap; gap: 8px }
+.years button { font-family: var(--mono); font-size: 12px; padding: 10px 16px; background: transparent; color: var(--band-fg); border: 1px solid var(--band-line) }
+.years button[aria-pressed="true"] { background: var(--blue-soft); border-color: var(--blue-soft); color: #0A0A0B }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 32px }
+.kpi { padding: 20px; border: 1px solid var(--band-line); margin: 0 -1px -1px 0; min-width: 0 }
+.kpi .mono, .kpi small { color: var(--band-muted) }
+.kpi strong { display: block; font-weight: 300; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.03em; margin: 8px 0 4px; white-space: nowrap }
+
+.secao { padding-block: 48px }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 32px; align-items: end; padding-bottom: 20px; border-bottom: 1px solid var(--line) }
+.head h2 { font-weight: 400; font-size: clamp(22px, 3vw, 34px); letter-spacing: -.03em; margin: 8px 0 0 }
+.head p { margin: 0; color: var(--muted) }
+.acc { color: var(--blue) }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-top: 0 }
+table { border-collapse: collapse; width: 100%; min-width: 1080px; font-size: 13px }
+th, td { padding: 9px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line) }
+thead th { font-family: var(--mono); font-size: 11px; font-weight: 400; text-transform: uppercase; color: var(--muted) }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); border-right: 1px solid var(--line) }
+td:first-child .mono { color: var(--muted); margin-right: 8px }
+tr.sub td, tr.sub td:first-child { background: var(--tint); font-weight: 600 }
+.tot { border-left: 1px solid var(--line); font-weight: 600 }
+.pct { color: var(--muted) } .neg { color: var(--neg) } .off { color: var(--ghost) }
+
+.vazio { padding-block: 64px }
+.vazio h2 { font-weight: 400; letter-spacing: -.02em }
+.login { min-height: 100vh; display: grid; place-items: center; background: var(--band); color: var(--band-fg); padding: 24px 16px }
+.login-caixa { width: 100%; max-width: 380px; display: grid; gap: 18px }
+.login h1 { font-weight: 300; font-size: 44px; letter-spacing: -.03em; margin: 12px 0 0 }
+.login form { display: grid; gap: 8px }
+.login label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--band-muted); margin-top: 8px }
+.login input { font: inherit; font-size: 16px; padding: 12px; background: transparent; color: var(--band-fg); border: 1px solid var(--band-line) }
+.login button { margin-top: 16px; padding: 12px; background: var(--blue-soft); color: #0A0A0B; border: 0; font-weight: 500 }
+.login button:disabled { opacity: .6 }
+.erro { color: #FF9C91; margin: 8px 0 0 }
+.nota { color: var(--band-muted); font-size: 13px }
+
+@media (max-width: 820px) {
+  .hero, .head { grid-template-columns: minmax(0, 1fr) }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .quem { margin-left: 0 }
+}

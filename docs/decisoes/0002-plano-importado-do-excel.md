@@ -1,6 +1,6 @@
 # 0002 - Plano anual montado no Excel e importado
 
-- **Situação:** aceita
+- **Situação:** substituída pela [0003](0003-plano-montado-no-app.md) em 2026-12-04
 - **Data:** 2026-11-27
 
 ## Contexto
