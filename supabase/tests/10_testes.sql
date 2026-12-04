@@ -177,4 +177,19 @@ do $$ begin
   end;
 end $$;
 reset role;
+-- 7. Contas fora da DRE: inativas e embalagens ficam gravadas mas não somam.
+do $$ begin
+  assert (select count(*) from planejamento.conta where not entra_na_dre) = 10, 'esperava 10 contas fora da DRE (9 inativas + embalagens)';
+end $$;
+insert into planejamento.realizado_mensal (conta_id, empresa_id, ano, mes, valor)
+select c.id, 1, 2020, 1, v.valor
+from (values ('20101', 1000.00), ('20106', 9999.00), ('10245', 300.00), ('10248', 77.00)) v(cod, valor)
+join planejamento.conta c on c.codigo_erp = v.cod;
+do $$ begin
+  assert (select valor from planejamento.dre_mensal where fonte = 'realizado' and ano = 2020 and mes = 1 and grupo_codigo = 'a') = 1000,
+    'receitas não deveriam somar a conta inativa 20106';
+  assert (select valor from planejamento.dre_mensal where fonte = 'realizado' and ano = 2020 and mes = 1 and grupo_codigo = 'd') = 300,
+    'CMV não deveria somar embalagens 10248';
+end $$;
+
 \echo 'TODOS OS TESTES PASSARAM'

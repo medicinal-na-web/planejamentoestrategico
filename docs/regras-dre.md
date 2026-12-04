@@ -56,6 +56,22 @@ No modelo do Power BI, `FC12100` (requisições) é filtrada por dois caminhos a
 
 A carga usa a regra sem esse efeito colateral (custo de todas as fórmulas vendidas no mês). Decisão final com a Medicinal (ver pendências).
 
+## Contas que ficam fora da DRE (04/12/2026)
+
+Na primeira carga do realizado, a DRE do banco ficou maior que a do Power BI em
+duas linhas. O motivo: o Power BI soma só algumas contas nessas linhas.
+
+- **a) Receitas**: entram só fórmulas, varejo, receitas diversas e Gaia
+  (medida `FaturamentoCaixaTotal`). As contas antigas de recebimento (cartão,
+  convênios, depósitos), que já estão marcadas como inativas, não entram.
+- **d) CMV**: entram o custo das mercadorias vendidas e os fretes (medida
+  `TotalizadorCMV+Frete`). A compra de embalagens (10248) não entra, porque o
+  custo da embalagem já está dentro do custo de cada fórmula vendida.
+
+No banco isso virou a coluna `conta.entra_na_dre` (migration 000008). O valor
+dessas contas continua gravado; só não soma na DRE. A conferência mês a mês
+fica em `/mnt/project-files/banco/5-conferencia-dre.sql` (somente leitura).
+
 ## Origem dos dados no Power BI
 
 - Tabelas do ERP (`FC41000`, `FC31110`, `FC12100`...) vêm do **dataflow `d4798ed0…`** no workspace `415849bf…`.

@@ -13,6 +13,7 @@ Regra: nunca alterar tabelas direto no painel do Supabase. Toda mudança vira um
 | `..._000005_visoes_dre.sql` | Visões `dre_conta_mensal` e `dre_mensal` (com subtotais) |
 | `..._000006_acesso.sql` | Perfis (admin, editor, leitor) e regras de acesso por linha |
 | `20261202000007_carga_realizado.sql` | Funções da carga diária do realizado (n8n) e histórico das cargas |
+| `20261204000008_contas_fora_da_dre.sql` | Marca as contas que são gravadas mas não somam na DRE (inativas e embalagens), igual ao Power BI |
 
 ## Testar
 
